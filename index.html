@@ -301,7 +301,9 @@ async function vaoKetQua(k, tab) {
     if (/^#ketqua/.test(location.hash)) veDangNhap(e.message);
   }
 }
-function tenTab(L) { return L.ten ? L.ten.replace('Đề ôn luyện Cuối học kì 1 – ', 'CK1 ').split('.')[0] : L.tab; }
+// 4 lớp chung 1 file, tên bài từ cầu nối không kèm lớp → thêm lớp lấy từ mã bài Toan3_…
+const kemLop = (tab, ten) => { const m = /^Toan(\d)_/.exec(tab || ''); return m && !/^Toán/.test(ten) ? 'Toán ' + m[1] + ' – ' + ten : ten; };
+function tenTab(L) { return L.ten ? kemLop(L.tab, L.ten).replace('Đề ôn luyện Cuối học kì 1 – ', 'CK1 ').split('.')[0] : L.tab; }
 async function veKetQua(tab, moi) {
   if (tab) KQ.tab = tab;
   const bo = KQ.bo, lan = KQ.lan = (KQ.lan || 0) + 1, cu = () => lan !== KQ.lan || !$('#bang');
@@ -330,7 +332,7 @@ async function veKetQua(tab, moi) {
   } catch (e) { if (!cu()) $('#bang').innerHTML = '<div class="cho">⚠️ ' + esc(e.message) + '<br>Thử bấm "Làm mới".</div>'; }
 }
 function baiCua(d) {
-  return d.bai.map((b, i) => ({ tab: b[0], ten: b[1], stt: b[4], n: b[5], i: i })).sort((a, b) => a.stt - b.stt || a.i - b.i);
+  return d.bai.map((b, i) => ({ tab: b[0], ten: b[1], stt: b[4], n: b[5], i: i })).sort((a, b) => (String(a.tab).slice(0, 5)).localeCompare(String(b.tab).slice(0, 5)) || a.stt - b.stt || a.i - b.i);
 }
 function veTabs() {
   const d = KQ.data[KQ.bo], ds = baiCua(d), coLuot = new Set(d.luot.map(r => r[3]));
@@ -346,7 +348,7 @@ const phut = g => { g = +g || 0; return g ? Math.floor(g / 60) + ' phút ' + Str
 const diem = x => String(Math.round((+x || 0) * 100) / 100).replace('.', ',');
 function veBang() {
   const d = KQ.data[KQ.bo]; if (!d) return;
-  const ten = {}; d.bai.forEach(b => ten[b[0]] = b[1] || b[0]);
+  const ten = {}; d.bai.forEach(b => ten[b[0]] = kemLop(b[0], b[1] || b[0]));
   let luot = d.luot.slice().sort((a, b) => String(b[0]).localeCompare(String(a[0])));
   let head, rows;
   if (KQ.tab === 'Tổng hợp') {
