@@ -176,6 +176,7 @@ table.bang{border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:
 .the-gv .anh-gv{width:104px;height:104px;border-radius:14px;object-fit:cover}
 @media(max-width:560px){.the-gv .anh-gv{width:88px;height:88px}}
 .pm{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;background:#5847D8;color:#fff;font-weight:800;font-size:19px}.pm small{font-weight:600;font-size:13.5px;opacity:.95}
+.pm.pm-khoa{background:#8A86A3}
 .lop-pm{display:flex;gap:8px;flex-wrap:wrap}
 .dang-nhap{max-width:440px;margin:20px auto;background:#fff;border-radius:24px;border:1px solid var(--vien);box-shadow:var(--bong);padding:24px;text-align:center}
 .dang-nhap h2{margin:6px 0}.dang-nhap p{color:var(--phu);margin:0 0 14px}
@@ -203,7 +204,7 @@ table.bang{border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:
 </div></header>
 <main id="noiDung"></main>
 <div class="chan">Phiếu bài tập Online · Học sinh mở link phiếu, nhập họ tên và lớp rồi làm bài – kết quả tự về file báo cáo của cô.</div>
-<script src="du_lieu.js?v=1"></script>
+<script src="du_lieu.js?v=2"></script>
 <script>
 'use strict';
 const GOC = './';
@@ -230,13 +231,15 @@ function theGv() {
     <p class="ghi-gv">Bấm <b>Sao chép link</b> rồi gửi vào nhóm Zalo lớp. Học sinh mở link, nhập họ tên, lớp và làm bài; điểm tự về file báo cáo của cô.</p></section>`;
 }
 
-const CUA_CO = MON;
+const CUA_CO = MON.filter(m => !m.khoa), KHOA = MON.filter(m => m.khoa);
 // ---------- màn chọn môn ----------
 function veTrangChu() {
   $('#noiDung').innerHTML = theGv() + `
     <h2 class="cap"><img class="ic" src="icon/sach.png" alt=""> Bộ phiếu của cô <span>${CUA_CO.length} bộ</span></h2>
     <div class="luoi">${CUA_CO.map(m => `<a class="mon" href="#mon/${m.ma}"><div class="hinh">${hinh(m)}</div><b>${esc(m.ten)}</b>
-      <small>${m.nbai ? `<span class="nhan n-mo"><img class="ic" src="icon/bai.png" alt=""> ${m.nbai} phiếu bài học</span>` : ''}<span class="nhan n-mo"><img class="ic" src="icon/de.png" alt=""> ${m.nde} đề ôn luyện</span></small></a>`).join('')}</div>`;
+      <small>${m.nbai ? `<span class="nhan n-mo"><img class="ic" src="icon/bai.png" alt=""> ${m.nbai} phiếu bài học</span>` : ''}<span class="nhan n-mo"><img class="ic" src="icon/de.png" alt=""> ${m.nde} đề ôn luyện</span></small></a>`).join('')}</div>
+    <h2 class="cap"><img class="ic" src="icon/khoa.png" alt=""> Các bộ chưa mở <span>${KHOA.length} bộ</span></h2>
+    <div class="luoi luoi-khoa">${KHOA.map(m => `<a class="mon" href="#mon/${m.ma}"><div class="hinh">${hinh(m)}<img src="icon/khoa.png" alt="Chưa mở"></div><b>${esc(m.ten)}</b><small>${m.nbai} bài · ${m.nde} đề</small></a>`).join('')}</div>`;
 }
 
 // ---------- màn môn ----------
@@ -249,26 +252,26 @@ function veMon(ma) {
   $('#noiDung').innerHTML = `
     <a class="lui" href="#">← Tất cả bộ phiếu</a>
     <section class="dau-mon${m.khoa ? ' khoa' : ''}"><div class="hinh">${hinh(m)}</div>
-      <div><h1>${esc(m.ten)}</h1><p>${m.nbai ? m.nbai + ' phiếu bài học + ' : ''}${m.nde} đề ôn luyện. ${m.khoa ? '<b>Bộ này chưa mở</b>, danh sách để cô xem trước.' : 'Bấm <b>Mở</b> để xem phiếu, <b>Sao chép link</b> để gửi học sinh.'}</p></div></section>
+      <div><h1>${esc(m.ten)}</h1><p>${m.nbai ? m.nbai + ' phiếu bài học + ' : ''}${m.nde} đề ôn luyện. ${m.khoa ? '<b>Bộ này chưa mở</b>, danh sách để cô xem trước.' : 'Bấm <b>Mở</b> để xem phiếu, <b>Sao chép link</b> để gửi học sinh. Phiếu chưa mở nằm ở cuối danh sách.'}</p></div></section>
     <div class="thanh-cong-cu"><input class="tim-kiem" id="tk" placeholder="Tìm bài, đề…" value="${esc(tuKhoa)}"></div>
     <div class="ds" id="dsPhieu"></div>`;
   const ve = () => {
     const k = khongDau(tuKhoa).trim();
     let html = '';
     m.ds.forEach(it => {
-      if (it.k === 'pm') { if (!k) html += `<div class="pm"><span>${esc(it.t)}</span><small>${esc(it.n)}</small></div>`; return; }
+      if (it.k === 'pm') { if (!k) html += `<div class="pm${it.x ? ' pm-khoa' : ''}"><span>${esc(it.t)}</span><small>${esc(it.n)}</small></div>`; return; }
       if (it.k === 'khoi') { if (!k) html += `<div class="khoi">${esc(it.t)}</div>`; return; }
       if (it.k === 'on') { if (!k) html += `<div class="on"><img class="ic" src="icon/de.png" alt=""> ${esc(it.t)}</div>`; return; }
       const de = it.k === 'de', stt = de ? 0 : (it.t.match(/^Bài (\d+)\./) || [0, 'LT'])[1];
       if (k && !khongDau(it.t).includes(k)) return;
-      if (m.khoa) { html += `<div class="dong khoa${de ? ' de' : ''}" data-khoa="1"><span class="so">${de ? 'Đ' : stt}</span><span class="ten"><b>${esc(it.t)}</b></span><span class="khoa-tag"><img class="ic" src="icon/khoa.png" alt=""> Chưa mở</span></div>`; return; }
+      if (it.kh) { html += `<div class="dong khoa${de ? ' de' : ''}" data-khoa="1"><span class="so">${de ? 'Đ' : stt}</span><span class="ten"><b>${esc(it.t)}</b></span><span class="khoa-tag"><img class="ic" src="icon/khoa.png" alt=""> Chưa mở</span></div>`; return; }
       html += `<div class="dong mo${de ? ' de' : ''}"><span class="so">${de ? 'Đ' : stt}</span><span class="ten"><b>${esc(it.t)}</b><small>${de ? 'Đề ôn luyện' : /^Luyện tập/.test(it.t) ? 'Phiếu luyện tập' : 'Phiếu bài học'}</small></span>${nutMo(it.s)}</div>`;
     });
     $('#dsPhieu').innerHTML = html || '<p class="cho">Không có phiếu phù hợp.</p>';
   };
   $('#tk').oninput = e => { tuKhoa = e.target.value; ve(); };
   ve();
-  $('#noiDung').onclick = e => { const c = e.target.closest('[data-chep]'); if (c) chep(linkPhieu(c.dataset.chep)); else if (e.target.closest('[data-khoa]')) bao('🔒 Bộ này chưa mở'); };
+  $('#noiDung').onclick = e => { const c = e.target.closest('[data-chep]'); if (c) chep(linkPhieu(c.dataset.chep)); else if (e.target.closest('[data-khoa]')) bao('🔒 Phiếu này chưa mở'); };
 }
 
 // ---------- màn kết quả (đọc file báo cáo qua cầu nối, cần mã quản lý) ----------
